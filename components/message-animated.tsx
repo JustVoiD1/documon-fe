@@ -6,6 +6,7 @@ import { MessageScrollerItem } from "@/components/ui/message-scroller"
 import { Message, MessageAvatar, MessageContent } from "@/components/ui/message"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
 import { getMessageText } from "@/lib/ai"
+import { MarkdownRenderer } from "./markdown-renderer"
 
 interface MessageAnimatedProps extends React.ComponentProps<typeof MessageScrollerItem> {
     message: any
@@ -64,7 +65,8 @@ export function MessageAnimated({
                 <MessageContent>
                     <Bubble variant={isUser ? "default" : "outline"} align={isUser ? "end" : "start"}>
                         <BubbleContent className={cn("px-4 py-3 text-sm shadow-xs", isUser ? "rounded-2xl rounded-tr-xs" : "rounded-2xl rounded-tl-xs bg-muted/40 border-none")}>
-                            <FormattedText text={text} />
+                            {/* <FormattedText text={text} /> */}
+                            <MarkdownRenderer content={text} />
                         </BubbleContent>
                     </Bubble>
                 </MessageContent>

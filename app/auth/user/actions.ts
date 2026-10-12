@@ -1,4 +1,4 @@
-"use server"
+import "server-only";
 import { auth } from "@/lib/auth/server"
 import { redirect } from "next/navigation";
 
