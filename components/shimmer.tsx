@@ -1,10 +1,10 @@
 'use client'
-import { useChatContext } from "@/hooks/use-chat-context";
+import useChatContext from "@/hooks/use-chat-context";
 export function Shimmer() {
 
-    const { isBusy } = useChatContext()
+    const { status } = useChatContext()
     return (
-        isBusy && (
+        (status === "streaming") && (
             <p className="shimmer text-sm text-muted-foreground">
                 Generating response&hellip;
             </p>

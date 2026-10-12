@@ -3,7 +3,7 @@
 import { useContext } from "react"
 import { ChatContext, ChatContextType } from "@/app/context/chat-context"
 
-export function useChatContext(): ChatContextType {
+export default function useChatContext(): ChatContextType {
     const context = useContext(ChatContext)
 
     if (!context) {
@@ -13,4 +13,3 @@ export function useChatContext(): ChatContextType {
     return context
 }
 
-export default useChatContext

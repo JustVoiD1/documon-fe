@@ -341,6 +341,80 @@ export async function renameChat(chatId: string, newTitle: string) {
     return { success: true, chat: updatedChat };
 
 }
+
+export async function pinChat(chatId: string) {
+    const user = await authenticate();
+    if (!user) return { success: false, error: "Could not pin chat" };
+
+    const chat = await prisma.chat.findUnique({
+        where: {
+            id: chatId,
+            creator_id: user.id
+        }
+    })
+    if (!chat) {
+        return { success: false, error: "Chat not found" };
+    }
+    if (chat.is_pinned) {
+        return { success: false, error: "Chat is already pinned" };
+    }
+
+    const updatedChat = await prisma.chat.update({
+        where: {
+            id: chatId,
+            creator_id: user.id
+        },
+        data: {
+            is_pinned: true
+        }
+    })
+
+    if (!updatedChat) {
+        return { success: false, error: "Failed to pin chat" };
+    }
+
+    revalidatePath(`/chat/${chatId}`);
+    revalidatePath("/chat");
+
+    return { success: true, chat: updatedChat };
+}
+
+export async function unpinChat(chatId: string) {
+    const user = await authenticate();
+    if (!user) return { success: false, error: "Could not unpin chat" };
+
+    const chat = await prisma.chat.findUnique({
+        where: {
+            id: chatId,
+            creator_id: user.id
+        }
+    })
+    if (!chat) {
+        return { success: false, error: "Chat not found" };
+    }
+    if (!chat.is_pinned) {
+        return { success: false, error: "Chat is already unpinned" };
+    }
+
+    const updatedChat = await prisma.chat.update({
+        where: {
+            id: chatId,
+            creator_id: user.id
+        },
+        data: {
+            is_pinned: false
+        }
+    })
+
+    if (!updatedChat) {
+        return { success: false, error: "Failed to unpin chat" };
+    }
+
+    revalidatePath(`/chat/${chatId}`);
+    revalidatePath("/chat");
+
+    return { success: true, chat: updatedChat };
+}
 // get the list of documents {doc_type: str, name, download_url}
 
 export async function getDocumentsByChatId(chat_id: string) {

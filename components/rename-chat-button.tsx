@@ -1,7 +1,3 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import {
     Dialog,
@@ -11,100 +7,36 @@ import {
     DialogFooter,
     DialogHeader,
     DialogTitle,
+    DialogTrigger,
 } from "@/components/ui/dialog"
-import { Field } from "@/components/ui/field"
+import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { renameChat } from "@/lib/chats/actions"
+import { DropdownMenuItem } from "./ui/dropdown-menu"
+import { IconPencil } from "@tabler/icons-react"
 
-interface RenameChatDialogProps {
-    chatId: string
-    currentTitle: string | null
-    open: boolean
-    onOpenChange: (open: boolean) => void
-}
-
-export default function RenameChatDialog({
-    chatId,
-    currentTitle,
-    open,
-    onOpenChange,
-}: RenameChatDialogProps) {
-    const [title, setTitle] = useState(currentTitle || "")
-    const [isPending, setIsPending] = useState(false)
-    const [error, setError] = useState<string | null>(null)
-    const router = useRouter()
-
-    useEffect(() => {
-        if (open) {
-            setTitle(currentTitle || "")
-            setError(null)
-        }
-    }, [open, currentTitle])
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        const trimmedTitle = title.trim()
-        if (!trimmedTitle) {
-            setError("Title cannot be empty")
-            return
-        }
-        if (trimmedTitle === currentTitle) {
-            onOpenChange(false)
-            return
-        }
-
-        setIsPending(true)
-        setError(null)
-        try {
-            const res = await renameChat(chatId, trimmedTitle)
-            if (res.success) {
-                onOpenChange(false)
-                router.refresh()
-            } else {
-                setError(res.error || "Failed to rename chat")
-            }
-        } catch {
-            setError("An unexpected error occurred")
-        } finally {
-            setIsPending(false)
-        }
-    }
-
+export default function RenameChatButton({ chatId, currentTitle }: { chatId: string, currentTitle: string | null }) {
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-sm">
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <Dialog>
+            <form>
+                <DialogTrigger render={<Button variant="ghost"><IconPencil className="h-4 w-4 shrink-0 opacity-70" /><span>Rename Chat</span></Button>} />
+                <DialogContent className="sm:max-w-sm">
                     <DialogHeader>
                         <DialogTitle>Rename Chat</DialogTitle>
                         <DialogDescription>
-                            Enter a new title for this chat conversation.
+                            Give a new Chat name
                         </DialogDescription>
                     </DialogHeader>
                     <Field>
-                        <Label htmlFor="rename-chat-title">Title</Label>
-                        <Input
-                            id="rename-chat-title"
-                            name="title"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                            placeholder="Enter chat title..."
-                            disabled={isPending}
-                            autoFocus
-                        />
-                        {error && (
-                            <p className="text-xs text-destructive mt-1">{error}</p>
-                        )}
+                        <Label htmlFor="name-1">Name</Label>
+                        <Input id="name-1" name="name" defaultValue="Pedro Duarte" />
                     </Field>
                     <DialogFooter>
-                        <DialogClose render={<Button type="button" variant="outline" disabled={isPending}>Cancel</Button>} />
-                        <Button type="submit" disabled={isPending}>
-                            {isPending ? "Saving..." : "Save"}
-                        </Button>
+                        <DialogClose render={<Button variant="outline">Cancel</Button>} />
+                        <Button type="submit">Save changes</Button>
                     </DialogFooter>
-                </form>
-            </DialogContent>
+                </DialogContent>
+            </form>
         </Dialog>
     )
 }
-

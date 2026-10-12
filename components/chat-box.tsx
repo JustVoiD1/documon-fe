@@ -1,14 +1,21 @@
-"use client"
 
-import { ChatBoxClient } from "./chat-box-client"
+import { ChatDocuments } from "./chat-documents"
+import { ChatInput } from "./chat-input"
+import { UploadBanner } from "./upload-banner"
 
-/**
- * ChatForm Client Component
- * Uses server action (via ChatFormServer or direct import) to send messages and get responses,
- * pushing the resulting user/assistant messages to setMessages/setMessage state.
- */
 export function ChatBox() {
-    return <ChatBoxClient />
-}
 
-export default ChatBox
+    return (
+        <div className={`w-full flex flex-col`}>
+
+            <UploadBanner />
+
+            <div className="w-full bg-card border border-border/60 rounded-2xl p-3 flex flex-col gap-2.5 transition-all focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20">
+
+                <ChatDocuments />
+
+                <ChatInput />
+            </div>
+        </div>
+    )
+}

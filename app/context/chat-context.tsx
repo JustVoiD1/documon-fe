@@ -4,7 +4,6 @@ import { ChatDocumentItem, ChatMessageItem } from "@/types";
 import { createContext, ReactNode, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 
-
 export type ChatContextType = {
     chatId: string | null
     setChatId: (id: string | null) => void

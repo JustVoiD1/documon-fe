@@ -13,6 +13,7 @@ import {
     SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 import { IconChevronRight, IconPin } from "@tabler/icons-react"
+import Link from "next/link"
 
 export default async function PinnedChats() {
     const pinnedChats = await getPinnedChats()
@@ -46,7 +47,7 @@ export default async function PinnedChats() {
             <SidebarMenuSub>
                 {pinnedChats.map((chat) => (
                     <SidebarMenuItem key={`pinned_${chat.title}`}>
-                        <SidebarMenuSubButton render={<a href={`chat/${chat.id}`} />}>
+                        <SidebarMenuSubButton render={<Link href={`/chat/${chat.id}`} />}>
                             <span>{chat.title}</span>
                         </SidebarMenuSubButton>
                     </SidebarMenuItem>

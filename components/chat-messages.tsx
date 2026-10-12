@@ -1,4 +1,4 @@
-import { ChatMessageItem } from "@/types";
+"use client"
 import { CardContent } from "./ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "./ui/empty";
 import { IconMessageCircle } from "@tabler/icons-react";
@@ -8,22 +8,14 @@ import { MessageScrollerButton } from "./ui/message-scroller";
 import { MessageScrollerContent } from "./ui/message-scroller";
 import { MessageScrollerViewport } from "./ui/message-scroller";
 import { Shimmer } from "./shimmer";
+import { EmptyMessages } from "./empty-messages";
+import useChatContext from "@/hooks/use-chat-context";
 
-export function ChatMessages({ messages }: { messages: ChatMessageItem[] }) {
-
+export function ChatMessages() {
+    const { messages } = useChatContext()
     return <CardContent className="flex-1 min-h-0 overflow-hidden p-0">
         {messages.length === 0 ? (
-            <Empty className="h-full flex flex-col items-center justify-center">
-                <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                        <IconMessageCircle className="h-10 w-10 text-primary" />
-                    </EmptyMedia>
-                    <EmptyTitle>Start a Conversation</EmptyTitle>
-                    <EmptyDescription>
-                        Ask questions or upload documents for intelligent analysis.
-                    </EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <EmptyMessages />
         ) : (
             <MessageScroller>
                 <MessageScrollerViewport>
@@ -34,7 +26,7 @@ export function ChatMessages({ messages }: { messages: ChatMessageItem[] }) {
                             <MessageAnimated
                                 key={message.id}
                                 message={message}
-                                scrollAnchor={index === messages.length - 2}
+                                scrollAnchor={message.role === "user"}
                             />
                         ))}
 

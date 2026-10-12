@@ -19,11 +19,13 @@ import { IconLayoutRows, IconPlus } from "@tabler/icons-react"
 import { getUser } from "@/app/auth/user/actions"
 import { getChats } from "@/lib/chats/actions"
 import { redirect } from "next/navigation"
+import { LogoIcon } from "./logo-icon"
 
 const logo = {
   name: "DocuMon",
-  icon: <IconLayoutRows />
+  icon: <LogoIcon />
 }
+
 
 export async function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const user = await getUser()
