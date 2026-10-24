@@ -1,4 +1,4 @@
-import "server-only";
+"use server"
 import { auth } from "@/lib/auth/server"
 import { redirect } from "next/navigation";
 
@@ -21,7 +21,6 @@ export async function getUser() {
         return null;
     }
 }
-
 
 export async function authenticate() {
     const user = await getUser();

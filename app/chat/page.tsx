@@ -19,7 +19,7 @@ export default async function Page() {
             <SidebarProvider>
                 <AppSidebar />
                 <SidebarInset className="h-svh overflow-hidden">
-                    <ChatHeader title={'New Chat'} />
+                    <ChatHeader title={'Untitled Chat'} />
                     <div className="flex flex-1 flex-col min-h-0 gap-4 p-4 pt-0 overflow-hidden">
                         <div className="h-full flex-1 min-h-0 rounded-xl bg-muted/50 overflow-hidden">
                             <ChatWindow />

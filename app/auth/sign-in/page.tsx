@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { signInWithEmail } from './actions';
 import Link from 'next/link';
+import { IconEye, IconEyeOff } from '@tabler/icons-react';
 
 export default function SignInForm() {
     const [state, formAction, isPending] = useActionState(signInWithEmail, null);
@@ -17,14 +18,17 @@ export default function SignInForm() {
 
             <div className='flex flex-col gap-1.5 w-sm'>
                 <label htmlFor="email" className="block text-sm font-medium text-foreground">Email address</label>
-                <input id="email" name="email" type="email" required placeholder="john@my-company.com"
+                <input id="email" name="email" type="email" required placeholder="your@email.com" autoComplete='email'
                     className="block rounded-md w-full bg-white/5 px-2 py-1.5 placeholder:text-gray-500 text-foreground outline-1 outline-white/10  focus:outline-primary" />
             </div>
 
-            <div className='flex flex-col gap-1.5 w-sm'>
+            <div className='flex flex-col gap-1.5 w-sm relative'>
                 <label htmlFor="password" className="block text-sm font-medium text-foreground">Password</label>
-                <input id="password" name="password" type={visible ? "text" : "password"} required placeholder="*****"
+                <input id="password" name="password" type={visible ? "text" : "password"} required placeholder="*****" autoComplete='current-password'
                     className="block rounded-md w-full bg-white/5 px-2 py-1.5 placeholder:text-gray-500 text-foreground outline-1 outline-white/10  focus:outline-primary" />
+                <button type="button" onClick={() => isVisible(!visible)} className="absolute right-2 top-8">
+                    {visible ? <IconEye className='text-foreground' /> : <IconEyeOff className='text-foreground' />}
+                </button>
             </div>
 
             {state?.error && (

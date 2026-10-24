@@ -54,7 +54,7 @@ export function ChatInput() {
             if (file) {
                 setUploadStatus(`Uploaded "${file.name}" successfully!`)
                 const newDoc: ChatDocumentItem = { id: file.id, name: file.name, doc_type: file.doc_type, download_url: file.download_url }
-                // setDocuments((prev: ChatDocumentItem[]) => [...prev, newDoc])
+                setDocuments((prev: ChatDocumentItem[]) => [...prev, newDoc])
 
                 // const systemMsg: ChatMessageItem = {
                 //     id: `upload-sys-${Date.now()}`,

@@ -86,7 +86,7 @@ export async function createNewChat(customTitle?: string) {
         if (chatCount === 0) {
             title = "My First Chat";
         } else {
-            title = "New Chat";
+            title = "Untitled Chat";
         }
     }
 
@@ -256,6 +256,36 @@ export async function uploadDocument(formData: FormData): Promise<ChatDocumentIt
     }
 }
 
+export async function deleteDocument(documentId: string, chatId: string) {
+    const user = await authenticate();
+    if (!user) return { success: false, error: 'Could not delete document' };
+
+    try {
+        const prismaResponse = await prisma.document.findFirst(
+            { where: { id: documentId, uploaded_by: user.id, chat_id: chatId } }
+        )
+        if (!prismaResponse) {
+            return { success: false, error: 'Document not found' };
+        }
+        const apiResponse = await axios.delete(`${BACKEND_URL}/api/chat/documents`, {
+            data: {
+                document_id: documentId,
+                chat_id: chatId,
+                doc_type: prismaResponse.doc_type
+            }
+        });
+        if (apiResponse.data.success) {
+            revalidatePath(`/chat/${chatId}`);
+            return { success: true };
+        }
+        else {
+            return { success: false, error: apiResponse.data.error };
+        }
+    } catch (err) {
+        console.error("Delete document error:", err);
+        return { success: false, error: 'Error deleting document' };
+    }
+}
 export async function deleteChat(chatId: string) {
     const user = await authenticate();
     if (!user) return { success: false, error: 'Could not delete chat' };
@@ -279,17 +309,7 @@ export async function deleteChat(chatId: string) {
             }
         });
 
-        const response = await axios.delete(
-            `${BACKEND_URL}/api/documents`,
-            {
-                data: {
-                    chat_id: chatId
-                },
-                headers: {
-                    "Content-Type": "application/json",
-                }
-            }
-        )
+        const response = await axios.delete(`${BACKEND_URL}/api/chat/${chatId}/documents`)
         if (response.data.success) {
             revalidatePath("/chat");
             return { success: true };

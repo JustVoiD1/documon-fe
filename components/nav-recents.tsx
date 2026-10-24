@@ -226,7 +226,7 @@ export function NavRecents({
         })}
         {recents.length === 0 && (
           <SidebarMenuItem>
-            <SidebarMenuButton disabled className="text-muted-foreground text-xs italic">
+            <SidebarMenuButton disabled className="text-muted-foreground text-sm">
               <span>No recent chats</span>
             </SidebarMenuButton>
           </SidebarMenuItem>

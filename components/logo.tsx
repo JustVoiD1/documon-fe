@@ -21,9 +21,9 @@ export function Logo({
       <SidebarMenuItem>
         <SidebarMenuButton
           size="lg"
-          className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
+          className="data-open:bg-foreground data-open:text-background"
         >
-          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+          <div className="flex aspect-square size-10 items-center justify-center rounded-lg text-background">
             {logo.icon}
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">

@@ -19,11 +19,11 @@ import { IconLayoutRows, IconPlus } from "@tabler/icons-react"
 import { getUser } from "@/app/auth/user/actions"
 import { getChats } from "@/lib/chats/actions"
 import { redirect } from "next/navigation"
-import { LogoIcon } from "./logo-icon"
+import LogoIcon from "./logo-icon"
 
 const logo = {
-  name: "DocuMon",
-  icon: <LogoIcon />
+  name: "Smriti",
+  icon: <LogoIcon height={100} width={100} className="shrink-0" />
 }
 
 
