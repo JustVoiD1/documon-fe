@@ -39,7 +39,23 @@ export function NavUser({
     .map(name => name[0])
     .join('')
     .toUpperCase();
-
+  const dropdownOptions = [{
+    label: "Upgrade to Pro",
+    icon: <IconSparkles />
+  },
+  {
+    label: "Account",
+    icon: <IconRosetteDiscountCheck />
+  },
+  {
+    label: "Billing",
+    icon: <IconCreditCard />
+  },
+  {
+    label: "Notifications",
+    icon: <IconBell />
+  }
+  ]
 
   return (
     <SidebarMenu>
@@ -79,8 +95,8 @@ export function NavUser({
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem>
+            {/* <DropdownMenuGroup> */}
+            {/* <DropdownMenuItem>
                 <IconSparkles
                 />
                 Upgrade to Pro
@@ -102,10 +118,18 @@ export function NavUser({
                 <IconBell
                 />
                 Notifications
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
+            <DropdownMenuGroup>
+              {dropdownOptions.map((option) => (
+                <DropdownMenuItem key={`dropdown-option-${option.label}`}>
+                  {option.icon}
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
+
               <form action={signout} className="flex items-center gap-2 w-full">
                 <Button variant="destructive" className={"flex-1"} type="submit">
                   <IconLogout />

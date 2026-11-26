@@ -23,7 +23,7 @@ import LogoIcon from "./logo-icon"
 
 const logo = {
   name: "Smriti",
-  icon: <LogoIcon height={100} width={100} className="shrink-0" />
+  icon: <LogoIcon />
 }
 
 

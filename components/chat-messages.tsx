@@ -26,7 +26,7 @@ export function ChatMessages() {
                             <MessageAnimated
                                 key={message.id}
                                 message={message}
-                                scrollAnchor={message.role === "user"}
+                                scrollAnchor={message.role === "user" && index === messages.length - 2}
                             />
                         ))}
 

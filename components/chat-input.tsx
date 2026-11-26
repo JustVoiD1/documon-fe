@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation"
 import { useRef } from "react"
 
 import useChatContext from "@/hooks/use-chat-context"
-import { sendMessageAndGetAIResponse, uploadDocument } from "@/lib/chats/actions"
+import { prepareChatAndUserMessage, saveAssistantMessage, sendMessageAndGetAIResponse, uploadDocument } from "@/lib/chats/actions"
 import { ChatDocumentItem, ChatMessageItem } from "@/types"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuContent, DropdownMenuSeparator } from "./ui/dropdown-menu"
 import { IconPaperclip, IconLoader2, IconGlobe, IconArrowUp } from "@tabler/icons-react"
@@ -11,9 +11,7 @@ import { IconPaperclip, IconLoader2, IconGlobe, IconArrowUp } from "@tabler/icon
 export function ChatInput() {
 
     const router = useRouter()
-
     const context = useChatContext()
-
     const { chatId, input, setInput, isBusy, setIsBusy, uploadStatus, setUploadStatus, documents, setDocuments, setMessages } = context
 
 
@@ -92,66 +90,112 @@ export function ChatInput() {
 
 
     const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        const queryText = input.trim()
-        if (!queryText || isBusy) return
+        e.preventDefault();
+        const queryText = input.trim();
+        if (!queryText || isBusy) return;
 
-        setInput("")
+        setInput("");
         if (textareaRef.current) {
-            textareaRef.current.style.height = "auto"
+            textareaRef.current.style.height = "auto";
         }
 
-        // Optimistically add user message
-        const tempUserMsg: ChatMessageItem = {
-            id: `temp-user-${Date.now()}`,
-            role: "user",
-            content: queryText,
-        }
+        const tempUserId = `temp-user-${Date.now()}`;
+        const streamAssistantId = `stream-assistant-${Date.now()}`;
 
-        updateMessagesState((prev) => [...prev, tempUserMsg])
-        setIsBusy(true)
+        updateMessagesState((prev) => [
+            ...prev,
+            { id: tempUserId, role: "user", content: queryText },
+            { id: streamAssistantId, role: "assistant", content: "" },
+        ]);
+        setIsBusy(true);
+
+        let activeChatId = chatId ?? null;
+        let fullReply = "";
 
         try {
-            const res = await sendMessageAndGetAIResponse({
-                chatId: chatId,
+            // 1. Create chat (if needed) & persist user message in Postgres
+            const prepared = await prepareChatAndUserMessage({
+                chatId: activeChatId,
                 query: queryText,
-            })
+            });
 
-            const userMsg = res.userMessage as ChatMessageItem
-            const assistantMsg = res.assistantMessage as ChatMessageItem
+            activeChatId = prepared.chatId;
+            context?.setChatId(activeChatId);
 
-            // Replace temp user message and add assistant response
-            updateMessagesState((prev) => [
-                ...prev.filter((m) => m.id !== tempUserMsg.id),
-                userMsg,
-                assistantMsg,
-            ])
+            updateMessagesState((prev) =>
+                prev.map((m) =>
+                    m.id === tempUserId ? (prepared.userMessage as ChatMessageItem) : m
+                )
+            );
 
-            // if (onMessageSent) {
-            //     onMessageSent(userMsg, assistantMsg, res.chatId)
-            // }
+            // 2. Open streaming response from Next.js route -> FastAPI /api/query
+            const res = await fetch("/api/stream", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    query: queryText,
+                    chat_id: activeChatId,
+                    top_k: 3,
+                }),
+            });
 
-            if (context && res.chatId) {
-                context.setChatId(res.chatId)
+            if (!res.ok || !res.body) {
+                throw new Error(`Stream request failed with status ${res.status}`);
             }
 
-            // If a new chat session was created, navigate to /chat/[chatId]
-            if (!chatId && res.chatId) {
-                router.push(`/chat/${res.chatId}`, { scroll: false })
-                router.refresh()
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder();
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                const chunk = decoder.decode(value, { stream: true });
+                if (!chunk) continue;
+
+                fullReply += chunk;
+                updateMessagesState((prev) =>
+                    prev.map((m) =>
+                        m.id === streamAssistantId ? { ...m, content: fullReply } : m
+                    )
+                );
+            }
+
+            const finalText = fullReply.trim() || "Unable to get response";
+
+            // 3. Persist completed assistant response in Postgres
+            const savedAssistant = await saveAssistantMessage({
+                chatId: activeChatId,
+                content: finalText,
+            });
+
+            updateMessagesState((prev) =>
+                prev.map((m) =>
+                    m.id === streamAssistantId
+                        ? (savedAssistant as ChatMessageItem)
+                        : m
+                )
+            );
+
+            if (!chatId && activeChatId) {
+                router.replace(`/chat/${activeChatId}`, { scroll: false });
+                router.refresh();
             }
         } catch (err) {
-            console.error("Failed to send message:", err)
-            const errorAssistantMsg: ChatMessageItem = {
-                id: `error-${Date.now()}`,
-                role: "assistant",
-                content: "Sorry, an error occurred while generating a response. Please try again.",
-            }
-            updateMessagesState((prev) => [...prev, errorAssistantMsg])
+            console.error("Failed to stream message:", err);
+            const fallbackError =
+                fullReply.trim() ||
+                "Sorry, an error occurred while generating a response. Please try again.";
+
+            updateMessagesState((prev) =>
+                prev.map((m) =>
+                    m.id === streamAssistantId ? { ...m, content: fallbackError } : m
+                )
+            );
         } finally {
-            setIsBusy(false)
+            setIsBusy(false);
         }
-    }
+    };
 
 
     return <form onSubmit={handleSubmit} className="w-full flex flex-col gap-2.5" style={{
@@ -210,7 +254,7 @@ export function ChatInput() {
             <button
                 type="submit"
                 disabled={!input.trim() || isBusy}
-                className="h-9 w-9 rounded-full bg-primary hover:bg-primary/80 active:scale-95 text-white flex items-center justify-center shadow-md transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground disabled:active:scale-100 shrink-0 ml-auto"
+                className="h-9 w-9 rounded-full bg-primary hover:bg-primary/80 active:scale-95 text-white flex items-center justify-center shadow-md transition-all disabled:opacity-40 disabled:bg-primary/50 disabled:cursor-not-allowed  disabled:text-muted-foreground disabled:active:scale-100 shrink-0 ml-auto"
                 title="Send message"
             >
                 {isBusy ? (

@@ -1,15 +1,15 @@
 
-type LogoAnimatedProps = {
+type LogoIconProps = {
     height?: number | string;
     width?: number | string;
     className?: string;
 };
 
 export default function LogoIcon({
-    height = 24,
-    width = 24,
+    height = 100,
+    width = 100,
     className,
-}: LogoAnimatedProps) {
+}: LogoIconProps) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -21,7 +21,7 @@ export default function LogoIcon({
             strokeWidth={0.1}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className={className}
+            className={className + " scale-200"}
             aria-hidden="true"
 
         >

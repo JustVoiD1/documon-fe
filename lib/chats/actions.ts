@@ -480,3 +480,92 @@ export async function getMessagesByChatId(chat_id: string) {
 
     }
 }
+
+export async function prepareChatAndUserMessage({
+    chatId,
+    query,
+}: {
+    chatId?: string | null;
+    query: string;
+}) {
+    const user = await authenticate();
+
+    let currentChatId = chatId ?? null;
+    let chatTitle = "";
+
+    if (!currentChatId) {
+        const chatCount = await prisma.chat.count({
+            where: { creator_id: user.id },
+        });
+
+        chatTitle =
+            chatCount === 0
+                ? "My First Chat"
+                : query.slice(0, 30) + (query.length > 30 ? "..." : "");
+
+        const newChat = await prisma.chat.create({
+            data: {
+                id: crypto.randomUUID(),
+                creator_id: user.id,
+                title: chatTitle,
+            },
+        });
+        currentChatId = newChat.id;
+    } else {
+        await prisma.chat
+            .update({
+                where: { id: currentChatId },
+                data: { updated_at: new Date() },
+            })
+            .catch(() => { });
+    }
+
+    const userMessage = await prisma.message.create({
+        data: {
+            id: crypto.randomUUID(),
+            chat_id: currentChatId,
+            role: "user",
+            content: query,
+        },
+    });
+
+    return {
+        chatId: currentChatId,
+        chatTitle,
+        userMessage: {
+            id: userMessage.id,
+            role: userMessage.role,
+            content: userMessage.content,
+            created_at: userMessage.created_at,
+        },
+    };
+}
+
+export async function saveAssistantMessage({
+    chatId,
+    content,
+}: {
+    chatId: string;
+    content: string;
+}) {
+    await authenticate();
+
+    const assistantMessage = await prisma.message.create({
+        data: {
+            id: crypto.randomUUID(),
+            chat_id: chatId,
+            role: "assistant",
+            content,
+        },
+    });
+
+    revalidatePath(`/chat/${chatId}`);
+    revalidatePath("/chat");
+
+    return {
+        id: assistantMessage.id,
+        role: assistantMessage.role,
+        content: assistantMessage.content,
+        created_at: assistantMessage.created_at,
+    };
+}
