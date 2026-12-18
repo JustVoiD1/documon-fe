@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation"
 import { useRef } from "react"
 
 import useChatContext from "@/hooks/use-chat-context"
-import { prepareChatAndUserMessage, saveAssistantMessage, sendMessageAndGetAIResponse, uploadDocument } from "@/lib/chats/actions"
+import { prepareChatAndUserMessage, saveAssistantMessage, uploadDocument } from "@/lib/chats/actions"
 import { ChatDocumentItem, ChatMessageItem } from "@/types"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuContent, DropdownMenuSeparator } from "./ui/dropdown-menu"
 import { IconPaperclip, IconLoader2, IconGlobe, IconArrowUp } from "@tabler/icons-react"
@@ -39,7 +39,7 @@ export function ChatInput() {
 
         const file = files[0]
         setIsBusy(true)
-        setUploadStatus(`Uploading "${file.name}"...`)
+        setUploadStatus(`pending`)
 
         const formData = new FormData()
         formData.append("file", file)
@@ -50,7 +50,7 @@ export function ChatInput() {
         try {
             const file = await uploadDocument(formData)
             if (file) {
-                setUploadStatus(`Uploaded "${file.name}" successfully!`)
+                setUploadStatus(`success`)
                 const newDoc: ChatDocumentItem = { id: file.id, name: file.name, doc_type: file.doc_type, download_url: file.download_url }
                 setDocuments((prev: ChatDocumentItem[]) => [...prev, newDoc])
 
@@ -61,11 +61,11 @@ export function ChatInput() {
                 // }
                 // updateMessagesState((prev) => [...prev, systemMsg])
             } else {
-                setUploadStatus(`Upload error`)
+                setUploadStatus(`failed`)
             }
         } catch (err: any) {
             console.error("Upload error:", err)
-            setUploadStatus(`Failed to upload "${file.name}".`)
+            setUploadStatus(`failed`)
         } finally {
             setIsBusy(false)
             if (fileInputRef.current) {
@@ -210,7 +210,6 @@ export function ChatInput() {
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             placeholder={"Ask anything..."}
-            disabled={isBusy}
             className="w-full bg-transparent text-foreground placeholder:text-muted-foreground/70 resize-none border-none outline-none text-sm px-1 py-1 min-h-[38px] max-h-[200px] overflow-y-auto focus:outline-none focus:ring-0 leading-relaxed"
         />
 

@@ -83,7 +83,7 @@ export function MessageAnimated({
                         </BubbleContent>
 
                         {/* Copy button component */}
-                        <button
+                        {Boolean(text?.trim()) && <button
                             onClick={handleCopy}
                             aria-label="Copy message"
                             className={cn(
@@ -99,7 +99,7 @@ export function MessageAnimated({
                             ) : (
                                 <IconCopy className="h-3.5 w-3.5" />
                             )}
-                        </button>
+                        </button>}
                     </Bubble>
                 </MessageContent>
             </Message>

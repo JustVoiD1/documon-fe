@@ -3,7 +3,8 @@
 import { ChatDocumentItem, ChatMessageItem } from "@/types";
 import { createContext, ReactNode, useState } from "react";
 import { useChat } from "@ai-sdk/react";
-
+import { ChatStatus } from "ai";
+export type UploadStatus = "pending" | "success" | "failed" | null
 export type ChatContextType = {
     chatId: string | null
     setChatId: (id: string | null) => void
@@ -15,12 +16,12 @@ export type ChatContextType = {
     setInput: React.Dispatch<React.SetStateAction<string>>
     isBusy: boolean
     setIsBusy: React.Dispatch<React.SetStateAction<boolean>>
-    uploadStatus: string | null
-    setUploadStatus: React.Dispatch<React.SetStateAction<string | null>>
+    uploadStatus: UploadStatus
+    setUploadStatus: React.Dispatch<React.SetStateAction<UploadStatus>>
     addMessage: (message: ChatMessageItem) => void
     removeDocument: (id: string) => void
     clearChat: () => void
-    status?: string
+    status?: ChatStatus
 }
 
 export const ChatContext = createContext<ChatContextType | null>(null);
@@ -42,7 +43,7 @@ export const ChatProvider = ({
     const [documents, setDocuments] = useState<ChatDocumentItem[]>(initialDocuments);
     const [input, setInput] = useState<string>("");
     const [isBusy, setIsBusy] = useState<boolean>(false);
-    const [uploadStatus, setUploadStatus] = useState<string | null>(null);
+    const [uploadStatus, setUploadStatus] = useState<UploadStatus>(null);
 
     const {
         messages: chatMessages,

@@ -36,6 +36,8 @@ pnpm-debug.log*
 next-env.d.ts
 node_modules/
 dist/
-.env
+.env*
+
+!.env.example
 
 /generated/prisma

@@ -12,7 +12,7 @@ import { EmptyMessages } from "./empty-messages";
 import useChatContext from "@/hooks/use-chat-context";
 
 export function ChatMessages() {
-    const { messages } = useChatContext()
+    const { messages, status } = useChatContext()
     return <CardContent className="flex-1 min-h-0 overflow-hidden p-0">
         {messages.length === 0 ? (
             <EmptyMessages />
@@ -22,15 +22,17 @@ export function ChatMessages() {
                     <MessageScrollerContent
                         className="p-4 space-y-4"
                     >
-                        {messages.map((message, index) => (
-                            <MessageAnimated
-                                key={message.id}
-                                message={message}
-                                scrollAnchor={message.role === "user" && index === messages.length - 2}
-                            />
-                        ))}
+                        {messages.map((message, index) => {
+                            return (
+                                <MessageAnimated
+                                    key={message.id}
+                                    message={message}
+                                    scrollAnchor={message.role === "user" && index === messages.length - 2}
+                                />
+                            )
+                        }
+                        )}
 
-                        <Shimmer />
 
                     </MessageScrollerContent>
                 </MessageScrollerViewport>
